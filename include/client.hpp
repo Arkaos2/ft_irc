@@ -13,6 +13,8 @@ public:
 	std::string	outbuffer;	// ce qu'il reste a envoyer
 	bool		password_given;
 	bool		registered;
+	bool		quitting;	// a envoye QUIT, a fermer apres la commande
+	std::string	quit_reason;
 
 	Client(int fd, std::string hostname);
 	int		read_data();

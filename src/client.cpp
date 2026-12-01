@@ -1,7 +1,7 @@
 #include "../include/client.hpp"
 
 Client::Client(int fd, std::string hostname)
-	: fd(fd), hostname(hostname), password_given(false), registered(false)
+	: fd(fd), hostname(hostname), password_given(false), registered(false), quitting(false)
 {
 }
 

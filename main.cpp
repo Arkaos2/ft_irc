@@ -36,6 +36,18 @@ int	main(int argc, char **argv)
 	std::signal(SIGTERM, handle_signal);
 	// sinon send() sur un client deconnecte tue le serveur
 	std::signal(SIGPIPE, SIG_IGN);
+	std::string	port = argv[1];
+	if (port.empty() || port.size() > 5 || port.find_first_not_of("0123456789") != std::string::npos
+		|| std::atoi(argv[1]) < 1 || std::atoi(argv[1]) > 65535)
+	{
+		std::cerr << "Error: invalid port" << std::endl;
+		return (1);
+	}
+	if (argv[2][0] == '\0')
+	{
+		std::cerr << "Error: password cannot be empty" << std::endl;
+		return (1);
+	}
 	int	fd = create_socket(std::atoi(argv[1]));
 	if (fd < 0)
 	{

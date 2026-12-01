@@ -15,7 +15,7 @@ private:
 	std::map<std::string, Channel>	all_channel;	
 
 	void	accept_client();
-	void	remove_client(size_t i);
+	void	remove_client(size_t i, const std::string &reason);
 	bool	handle_client(size_t i);
 	Client	*find_client(const std::string &nick);
 	void	leave_channel(const std::string &name, int fd);
@@ -32,6 +32,8 @@ private:
 	void	cmd_kick(Client &client, const Command &cmd);
 	void	cmd_invite(Client &client, const Command &cmd);
 	void	cmd_ping(Client &client, const Command &cmd);
+	void	cmd_mode(Client &client, const Command &cmd);
+	void	cmd_quit(Client &client, const Command &cmd);
 public:
 	Server(int listen_fd, std::string password);
 	~Server();

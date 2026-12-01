@@ -11,6 +11,7 @@
 # include <cstdio>
 # include <cstring>
 # include <cstdlib>
+# include <cctype>
 # include <iostream>
 # include <string>
 # include <sstream>
