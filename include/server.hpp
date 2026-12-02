@@ -20,6 +20,7 @@ private:
 	Client	*find_client(const std::string &nick);
 	void	leave_channel(const std::string &name, int fd);
 	void	send_channel(const std::string &name, const std::string &msg, int except_fd);
+	void	check_timeouts();
 
 	void	execute(Client &client, const std::string &line);
 	void	try_register(Client &client);
@@ -39,5 +40,9 @@ public:
 	~Server();
 	void	loop();
 };
+
+void			reply(Client &client, const std::string &code, const std::string &args, const std::string &text);
+std::string		prefix_of(const Client &client);
+
 
 #endif

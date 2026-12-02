@@ -15,7 +15,11 @@ public:
 	bool		registered;
 	bool		quitting;	// a envoye QUIT, a fermer apres la commande
 	std::string	quit_reason;
-
+	
+	int			last_input;
+	bool		ping_send;
+	int			ping_time;
+	
 	Client(int fd, std::string hostname);
 	int		read_data();
 	int		write_data();

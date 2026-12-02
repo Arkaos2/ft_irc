@@ -122,6 +122,8 @@ bool	Server::handle_client(size_t i)
 		while (client.get_line(line))
 		{
 			this->execute(client, line);
+			client.last_input = time(NULL);
+			client.ping_send = false;
 			// QUIT : on ferme tout de suite, les lignes suivantes sont ignorees
 			if (client.quitting)
 			{
@@ -154,12 +156,44 @@ void	Server::loop()
 			if (!this->all_client.find(this->all_fd[i].fd)->second.outbuffer.empty())
 				this->all_fd[i].events = POLLIN | POLLOUT;
 		}
-		if (poll(&this->all_fd[0], this->all_fd.size(), -1) < 0)
+		if (poll(&this->all_fd[0], this->all_fd.size(), 1000) < 0)
 			continue ;
 		if (this->all_fd[0].revents & POLLIN)
 			this->accept_client();
 		for (size_t i = 1; i < this->all_fd.size(); i++)
 			if (this->handle_client(i))
 				i--;
+		this->check_timeouts();
 	}
+}
+
+
+void Server::check_timeouts()
+{
+    for (size_t i = 1; i < this->all_fd.size(); i++)
+    {
+		time_t now = time(NULL);
+        int fd = this->all_fd[i].fd;
+        std::map<int, Client>::iterator it = this->all_client.find(fd);
+
+        if (it == this->all_client.end())
+            continue;
+
+        Client &client = it->second;
+
+        if (!client.ping_send && (now - client.last_input >= 60))
+        {
+            std::string pingMsg = "PING :ircserver\n";
+            send(fd, pingMsg.c_str(), pingMsg.length(), 0);
+            
+            client.ping_send = true;
+            client.ping_time = now;
+        }
+        else if (client.ping_send && (now - client.ping_time >= 30))
+        {
+			send(fd, "You have been disconnected due to inactivity", 44, 0);
+            this->remove_client(i, "Ping timeout");
+            i--;
+        }
+    }
 }
